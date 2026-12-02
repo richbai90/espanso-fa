@@ -1,0 +1,7 @@
+name: "font-awesome"
+title: "Font Awesome"
+description: "Replace font awesome icon names with their actual icons. E.G. :fa-camera: becomes ."
+version: "0.1.0"
+author: "Rich Baird"
+tags: ["icon", "icons", "font", "fa"]
+homepage: "https://github.com/richbai90/"
