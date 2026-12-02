@@ -29,6 +29,49 @@ via CSS `font-family: "Font Awesome 7 Free"` or because the font is installed
 system-wide). Without a Font Awesome font, you will see empty boxes or nothing
 at all.
 
+Because Private Use Area codepoints cannot be typed, every match is generated
+with `force_clipboard: true`, which makes espanso insert the glyph through the
+clipboard instead of simulating keypresses.
+
+## Troubleshooting
+
+### Expansion pastes the previous clipboard content
+
+On Wayland (e.g. Hyprland, GNOME Wayland, Sway), espanso cannot type arbitrary
+Unicode characters, so clipboard-backed expansions simulate a paste shortcut
+and then restore your previous clipboard content. If the paste races that
+copy/restore, the target application reads the old clipboard selection and
+inserts it instead of the glyph. The log then shows entries such as:
+
+```
+[ERROR] text injector (event) reported an error: missing vkey mapping for char ``
+```
+
+`force_clipboard: true` (baked into every match here) prevents the failed
+keypress attempt. If you still get the old clipboard content pasted, increase
+the paste delays in `~/.config/espanso/config/default.yml`:
+
+```yaml
+pre_paste_delay: 500          # default 300
+restore_clipboard_delay: 1000 # default 300
+```
+
+As a last resort, `preserve_clipboard: false` removes the restore step entirely
+(at the cost of leaving the glyph on your clipboard after each expansion).
+
+### Expanding into terminals
+
+Terminals usually paste with `Ctrl+Shift+V`, not `Ctrl+V`. On Wayland setups
+where espanso cannot detect the active application (it needs `kdotool` or
+`wlrctl`), the built-in terminal patches do not apply, so nothing is pasted.
+Fix it with an app-specific configuration:
+
+```yaml
+# ~/.config/espanso/config/<app>.yml
+filter_class: foot  # your terminal's class
+paste_shortcut: CTRL+SHIFT+V
+```
+
 ## Install
 
 Copy or symlink this directory into your espanso packages directory:

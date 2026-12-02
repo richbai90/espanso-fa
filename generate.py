@@ -8,6 +8,12 @@ hub package format:
     matches:
       - trigger: ":fa-camera:"
         replace: ""
+        force_clipboard: true
+
+Every match sets `force_clipboard: true`: the glyphs live in Font Awesome's
+Private Use Area, so they have no keyboard mapping and key injection fails
+(especially on Wayland, where the failed injection falls back to a clipboard
+paste that can race and insert the previous clipboard content instead).
 
 Usage: uv run generate.py
 """
@@ -119,6 +125,7 @@ def main() -> None:
     for trigger, entry in ordered:
         lines.append(f'  - trigger: "{trigger}"')
         lines.append(f'    replace: "{entry["char"]}"')
+        lines.append("    force_clipboard: true")
     OUTPUT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     report = {
